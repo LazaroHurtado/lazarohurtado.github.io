@@ -10,7 +10,7 @@ Throughout this blog I will assume you are familiar with core RL jargon and form
 
 ## Post-training with GRPO
 
-We start with GRPO on an RLVR environment as an example. This setup is a critic free RL algorithm in an outcome based environment.
+We start with GRPO[^grpo] on an RLVR environment as an example. This setup is a critic free RL algorithm in an outcome based environment.
 
 RLVR means that our environment has an easy to verify reward, usually through the use of a deterministic verifier. Verifiers include a math equivalence checker, unit tests, or compiler. Since we mentioned an outcome based environment, this reward $r$ only comes at the end of a model's rollout.
 
@@ -107,11 +107,11 @@ $$
 \mathbb{E}_{\tau\sim q_{\theta'}}[R(\tau)\sum_{t=0}^{T-1} \frac{\pi_\theta(a_t|s_t)}{q_{\theta'}(a_t|s_t)} \nabla_\theta\log\pi_\theta(a_t | s_t)] \approx
 \frac{1}{B}\sum_{b=1}^B R(\tau_b) \sum_{t=0}^{T-1} \frac{\pi_\theta(a_t|s_t)}{q_{\theta'}(a_t|s_t)} \nabla_\theta\log\pi_\theta(a_t | s_t)
 $$
-If you are paying careful attention some alarms might have triggered when looking at $\frac{\pi_\theta(a_t|s_t)}{q_{\theta'}(a_t|s_t)}$, because what if the generator's token probability is near zero and this fraction explodes? This is a fair question and in practice we inject some bias by clipping the upper bound of this importance weight to $\min(\frac{\pi_\theta(a_t|s_t)}{q_{\theta'}(a_t|s_t)}, C)$ where $C \in [2.0, 5.0]$. Another solution is masking out tokens whose ratios are outside a safety band during training.
+If you are paying careful attention some alarms might have triggered when looking at $\frac{\pi_\theta(a_t|s_t)}{q_{\theta'}(a_t|s_t)}$, because what if the generator's token probability is near zero and this fraction explodes? This is a fair question and in practice we inject some bias by clipping the upper bound of this importance weight to $\min(\frac{\pi_\theta(a_t|s_t)}{q_{\theta'}(a_t|s_t)}, C)$ where $C \in [2.0, 5.0]$[^tis]. Another solution is masking out tokens whose ratios are outside a safety band during training[^icepop].
 
 ## Score-centering
 
-Score centering takes a different route where instead of rewriting the expectation to be under $p_\theta$ it tries to offset the mismatch, or drift as they call it.
+Score centering[^score-centering] takes a different route where instead of rewriting the expectation to be under $p_\theta$ it tries to offset the mismatch, or drift as they call it.
 
 The toy example used in the score centering paper is when the reward is a constant $R(\tau) = R$. Under this environment there is no clear learning signal so there should be no learning at all. This is represented by
 $$
@@ -171,3 +171,10 @@ Finally, the last pair of curves worth showing is the mean length of each sequen
 ## Conclusion
 
 I hope this blog was helpful in understanding the origins of TIM and common ways we adjust for it to ensure we don't spend compute+hours on training runs that eventually become unstable. It is increasingly common to do post-training in an asynchronous and disaggregated manner so being aware of TIM and ensuring that your framework is handling it is vital!
+
+## References
+
+[^grpo]: [DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models](https://arxiv.org/abs/2402.03300).
+[^tis]: [Your Efficient RL Framework Secretly Brings You Off-Policy RL Training](https://fengyao.notion.site/off-policy-rl).
+[^icepop]: [Every Step Evolves: Scaling Reinforcement Learning for Trillion-Scale Thinking Model](https://arxiv.org/abs/2510.18855).
+[^score-centering]: [Score Centering Stabilizes Off-policy Reinforcement Learning](https://arxiv.org/abs/2609.20807).

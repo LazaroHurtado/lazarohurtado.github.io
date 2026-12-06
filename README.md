@@ -1,5 +1,3 @@
-# Notes & ideas
-
 A minimal personal blog: Home, Blog, and individual Markdown posts.
 Built with Hugo, with MathJax for Obsidian-style math.
 

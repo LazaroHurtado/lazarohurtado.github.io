@@ -3,7 +3,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 import shutil
 import subprocess
 
@@ -65,13 +65,15 @@ $$
         assert math in text, f"Markdown corrupted math: {math}"
     assert "<strong>Markdown still works.</strong>" in post
     for path in public.rglob("*.html"):
+        page_url = "/notes/" + path.relative_to(public).as_posix()
         for link in Page(path.read_text()).links:
             url = urlsplit(link)
             if url.scheme or url.netloc or not url.path:
                 continue
-            assert url.path.startswith("/notes/"), f"Broken deployment prefix: {link}"
-            target = public / url.path.removeprefix("/notes/")
-            if url.path.endswith("/"):
+            resolved = urlsplit(urljoin(page_url, link)).path
+            assert resolved.startswith("/notes/"), f"Broken deployment prefix: {link}"
+            target = public / resolved.removeprefix("/notes/")
+            if resolved.endswith("/"):
                 target = target / "index.html"
             assert target.is_file(), f"Broken local link in {path.name}: {link}"
 

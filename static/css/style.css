@@ -15,7 +15,7 @@ body {
   padding: 0 1.5rem;
   background: var(--paper);
   color: var(--ink);
-  font-family: "Share Tech Mono", monospace;
+  font-family: "Bitter", serif;
   font-size: 1.125rem;
   line-height: 1.8;
 }
